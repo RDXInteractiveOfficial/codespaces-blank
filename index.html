@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>File Upload</title>
+    <script src="https://js.hcaptcha.com/1/api.js" async defer></script>
+    <!-- Replace the data-sitekey value with your own hCaptcha site key -->
+</head>
+<body>
+    <h1>Welcome to the file upload site</h1>
+    <p>Upload your file below. After uploading, access your files at <code>/files?name=FILENAME</code></p>
+
+    <form id="uploadForm" action="/uploadfile" method="POST" enctype="multipart/form-data">
+        <label for="file">Select file:</label>
+        <input type="file" id="file" name="file">
+
+        <!-- hCaptcha widget: replace data-sitekey with your key -->
+        <div class="h-captcha" data-sitekey="42ca7c78-a97e-471c-9f78-cda46a865224"></div>
+
+        <input type="submit" value="Submit">
+    </form>
+
+    <form id="wipeForm" action="/wipe" method="POST" enctype="application/x-www-form-urlencoded">
+        <label for="file">Wipe files, enter secret key:</label>
+        <input type="text" id="key" name="key">
+        <!-- hCaptcha widget: replace data-sitekey with your key -->
+        <div class="h-captcha" data-sitekey="42ca7c78-a97e-471c-9f78-cda46a865224"></div>
+
+        <input type="submit" value="Submit">
+    </form>
+    <div>
+        <h2>All Files</h2>
+        <ul id="fileList"></ul>
+    </div>
+
+    <script>
+        // Ensure hCaptcha is completed before submitting
+        document.getElementById('uploadForm').addEventListener('submit', function (e) {
+            // hCaptcha injects an input named 'h-captcha-response'
+            const tokenField = document.querySelector('textarea[name="h-captcha-response"], input[name="h-captcha-response"]');
+            if (!tokenField || !tokenField.value || tokenField.value.trim() === '') {
+                e.preventDefault();
+                alert('Please complete the hCaptcha before submitting.');
+                return false;
+            }
+            return true;
+        });
+
+        // Fetch and display files
+        async function fetchFiles() {
+            try {
+                const response = await fetch('/allfiles');
+                const files = await response.json();
+                const fileList = document.getElementById('fileList');
+                files.files.forEach(file => {
+                    const li = document.createElement('li');
+                    const link = document.createElement('a');
+                    link.href = `/files?name=${encodeURIComponent(file.path)}`;
+                    link.textContent = file.name;
+                    li.appendChild(link);
+                    fileList.appendChild(li);
+                });
+            } catch (err) {
+                console.error('Failed to load files list', err);
+            }
+        }
+        fetchFiles();
+    </script>
+</body>
+</html>
