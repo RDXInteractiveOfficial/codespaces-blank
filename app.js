@@ -106,7 +106,7 @@ const limiter = rateLimit({
 app.use(limiter);
 
 // hCaptcha secret (set via environment variable in production)
-const HCAPTCHA_SECRET = process.env.HCAPTCHA_SECRET || 'ES_c2e2ce3e3cc24a0480283646c0ecfef1';
+const HCAPTCHA_SECRET = process.env.HCAPTCHA_SECRET;
 
 async function verifyHcaptcha(token, remoteip) {
   try {
